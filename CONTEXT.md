@@ -50,8 +50,21 @@ Receipt Product.
 ## Product Base
 
 The authoritative set of Products, both Receipt Products and Catalogue Products.
-The Product Base is tracked in git. The Analyzer is the only writer of the
-Product Base.
+The Analyzer is the only writer of the Product Base.
+
+The Product Base exists in two forms:
+
+- **plaintext**, in `data/products.json`. Never committed, and never inside
+  `public/`, so no build can publish it.
+- **encrypted**, in `public/data/products.enc`. Committed, published, and the only
+  form the app downloads.
+
+## Passphrase
+
+The shared secret that decrypts the Product Base. Both phones use the same
+Passphrase. The user types the Passphrase once per phone.
+
+A phone stores the key derived from the Passphrase, not the Passphrase.
 
 ## Receipt
 

@@ -4,7 +4,9 @@ Date: 2026-08-17
 
 ## Status
 
-Accepted
+Accepted. Superseded in part by
+[ADR-0005](./0005-encrypt-the-product-base-instead-of-authenticating.md), which
+answers the public-site risk named at the end of this record.
 
 ## Context
 
@@ -45,5 +47,6 @@ Bad:
   no live update.
 - Phone-local state is lost if the user clears Safari data. Only the Shopping List
   draft and the bought state are affected, never the Product Base.
-- Publishing the Product Base to a public GitHub Pages site publishes the user's
-  shopping habits. Use a private repository if that matters.
+- Publishing the Product Base to a public GitHub Pages site would publish the
+  user's shopping habits. ADR-0005 closes this by encrypting the published file
+  and keeping the plaintext and the receipts out of the repository.

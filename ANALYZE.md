@@ -21,13 +21,23 @@ there.
 | `data/thumbnails.json`         | the agent  | Article ID to Thumbnail assignment       |
 | `data/catalogue-<store>.json`  | the script | Catalogue snapshot, generated            |
 | `public/thumbs/<store>/`       | the script | Thumbnail files, generated               |
+| `data/products.json`           | the script | plaintext Product Base, **git-ignored**  |
+| `public/data/products.enc`     | the script | encrypted Product Base, committed        |
+| `.passphrase`                  | the user   | the passphrase, **git-ignored**          |
 | `scripts/catalogue.mjs`        | the agent  | Store list, Category list, walk order    |
 | `scripts/parsers/*.mjs`        | the agent  | one parser per Store                     |
-| `public/data/products.json`    | the script | the Product Base, generated              |
 
-`public/data/products.json` is generated. Never edit the file by hand. Every
-value in the file comes from a Receipt, from `data/categories.json`, or from
+`data/products.json` is generated. Never edit the file by hand. Every value in the
+file comes from a Receipt, from a Catalogue, from `data/categories.json`, or from
 `scripts/catalogue.mjs`.
+
+The repository is public, so purchase data must never be committed. Two rules
+follow, and both are enforced by `.gitignore`:
+
+- The plaintext Product Base lives at `data/products.json`, outside `public/`, so
+  no build can copy the shopping history into `dist/`.
+- The Receipts stay on the Mac. A Receipt carries the card's last four digits, the
+  authorisation code, and every item with its price.
 
 ## Procedure
 
@@ -49,8 +59,12 @@ value in the file comes from a Receipt, from `data/categories.json`, or from
    ```
 
    The script prints how many Receipts it read, how many Products it added, and
-   which Products have no Category. The script writes
-   `public/data/products.json`.
+   which Products have no Category. The script writes `data/products.json`, and
+   then `npm run analyze` encrypts that file into `public/data/products.enc`.
+
+   The encrypt step reads the passphrase from `.passphrase`, or from the
+   environment variable `SHOPPING_PASSPHRASE`. The step decrypts its own output
+   before writing, so a file the app cannot read is never produced.
 
    To see the report without writing the Product Base, run `npm run analyze:dry`.
 
@@ -91,10 +105,18 @@ value in the file comes from a Receipt, from `data/categories.json`, or from
 7. **Commit.**
 
    ```
-   git add receipts data public/data/products.json public/thumbs
+   git add -A
    git commit -m "Analyze receipts up to YYYY-MM-DD"
    git push
    ```
+
+   Before you push, confirm that nothing sensitive is staged:
+
+   ```
+   git status --short | grep -E "receipts/|products\.json|passphrase"
+   ```
+
+   That command must print nothing.
 
    The deploy runs on push. Both phones fetch the new Product Base the next time
    the app opens online.
@@ -319,3 +341,6 @@ Format Profile you record.
 - Never delete a Receipt to correct a count. Fix the parser instead.
 - Never translate a Product name or a Category label.
 - Never link a Thumbnail to a Product when the names describe different items.
+- Never commit a Receipt, `data/products.json`, or `.passphrase`. The repository
+  is public.
+- Never write the passphrase into any tracked file, including this one.

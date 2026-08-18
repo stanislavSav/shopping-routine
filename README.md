@@ -29,15 +29,49 @@ npm run dev
 The dev server prints a LAN address. Open that address on the phone to test on the
 real device.
 
+## Privacy
+
+The repository and the Pages site are public, because GitHub Pages from a private
+repository starts at GitHub Pro, and publishing a Pages site *privately* needs
+GitHub Enterprise Cloud. Nothing that reveals purchases is committed:
+
+| Stays local, git-ignored     | Committed, public              |
+| ---------------------------- | ------------------------------ |
+| `receipts/`                  | the app source                 |
+| `data/products.json`         | `public/data/products.enc`     |
+| `.passphrase`                | `public/thumbs/` (Lidl photos) |
+
+`public/data/products.enc` is AES-GCM-256 ciphertext. The key comes from your
+passphrase through PBKDF2-SHA256 with 600000 rounds, with a fresh salt and IV on
+every encrypt. A visitor who finds the URL sees a passphrase field and nothing
+else.
+
+**Set your passphrase once:**
+
+```
+printf '%s\n' 'your-passphrase-here' > .passphrase
+chmod 600 .passphrase
+npm run analyze          # re-encrypts with the new passphrase
+```
+
+Store it in your password manager and give it to your wife. Each phone asks for
+it once, then keeps the derived key in IndexedDB; the passphrase itself is never
+stored on the phone.
+
+Two consequences worth knowing:
+
+- **Your receipts have no backup.** Git no longer holds them. Keep
+  `receipts/` in iCloud, Time Machine, or another backup.
+- **Changing the passphrase does not un-publish anything.** Every ciphertext
+  version stays in the public git history, so anyone who ever had the passphrase
+  can still read the versions published while it was valid. Change it only to cut
+  off future updates; treat already-published data as already shared.
+
 ## Deploy to GitHub Pages
 
-1. Create a repository named `shopping-routine`.
+1. Create a **public** repository named `shopping-routine`.
 
    A different name needs a matching `base` in `vite.config.ts`.
-
-   The Product Base contains your shopping history. Use a **private**
-   repository if that matters to you. GitHub Pages can serve a private
-   repository on a paid plan; on the free plan a Pages site is public.
 
 2. Push:
 
@@ -66,11 +100,14 @@ Do this on both phones.
 ```
 # after a shopping trip, on the Mac
 cp ~/Downloads/"Store Receipts.html" receipts/lidl-ch/2026-08-17-kreuzlingen.html
-npm run analyze                 # adds new products, recounts the ranking
+npm run analyze                 # recounts the ranking, then encrypts
 npm run catalogue               # optional: refresh the lidl.ch offers and thumbnails
-npm run analyze                 # merge the refreshed catalogue
+npm run analyze                 # merge the refreshed catalogue, encrypt again
 git add -A && git commit -m "Analyze receipts up to 2026-08-17" && git push
 ```
+
+`npm run analyze` writes the plaintext to `data/products.json` and then encrypts
+it into `public/data/products.enc`. Only the encrypted file is committed.
 
 [ANALYZE.md](./ANALYZE.md) is the full procedure, written for an AI agent to
 follow. It covers category assignment, thumbnails, and how to add a store whose
@@ -83,15 +120,18 @@ receipts/<store>/           raw receipts, one file per shopping trip
 data/categories.json        article id -> category, maintained by hand
 data/thumbnails.json        article id -> thumbnail, maintained by hand
 data/catalogue-*.json       generated snapshot of the lidl.ch offers
-public/data/products.json   generated Product Base, read by the app at runtime
+data/products.json          generated plaintext Product Base, GIT-IGNORED
+public/data/products.enc    encrypted Product Base, the file the app downloads
 public/thumbs/<store>/      generated thumbnails
 scripts/analyze.mjs         receipts + catalogue -> Product Base
+scripts/encrypt-product-base.mjs   products.json -> products.enc
 scripts/parsers/            one receipt parser per store
 src/                        the React app
 docs/adr/                   architectural decision records
 ```
 
-`public/data/products.json` is generated. Never edit it by hand.
+`data/products.json` and `public/data/products.enc` are generated. Never edit
+either by hand.
 
 ## npm scripts
 
@@ -103,6 +143,7 @@ docs/adr/                   architectural decision records
 | `npm run analyze`      | merge receipts and catalogues into the Product Base |
 | `npm run analyze:dry`  | the same report, writing nothing                    |
 | `npm run catalogue`    | fetch the lidl.ch offers and the thumbnails         |
+| `npm run encrypt`      | re-encrypt the Product Base, after a passphrase change |
 | `npm run icons`        | regenerate the app icons                            |
 
 ## Current state
