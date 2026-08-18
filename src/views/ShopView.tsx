@@ -57,12 +57,12 @@ export function ShopView({ base }: { base: ProductBase }) {
       <AppBar title={t('shopTitle')} subtitle={shop.list.title}>
         <div className="progress">
           <span>
-            {t('open')} {total - done}
+            {t('open')} <span className="n">{total - done}</span>
           </span>
           <span className="bar">
             <span style={{ width: `${total === 0 ? 0 : (done / total) * 100}%` }} />
           </span>
-          <span>
+          <span className="n">
             {done}/{total}
           </span>
         </div>
@@ -161,7 +161,10 @@ interface ShopRowProps {
 function ShopRow({ item, bought, onToggle }: ShopRowProps) {
   return (
     <button className="shop-item" data-bought={bought} onClick={onToggle}>
-      <span className="box" aria-hidden="true" />
+      {/* A filled green circle with a check marks a bought item. */}
+      <span className="box" aria-hidden="true">
+        ✓
+      </span>
       <span className="sname">{item.name}</span>
       <span className="sqty">{formatQuantity(item.quantity, item.unit)}</span>
     </button>

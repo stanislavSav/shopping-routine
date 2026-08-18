@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { AppBar } from '../components/AppBar';
+import { SectionLabel } from '../components/SectionLabel';
 import { groupByStoreAndCategory } from '../productBase';
 import { navigate, replaceRoute } from '../router';
 import { readSharedListInput, readSharedListPayload } from '../sharedList';
@@ -128,18 +129,18 @@ function Preview({ base, list, replaces, onConfirm, onCancel }: PreviewProps) {
   return (
     <>
       {replaces && <div className="notice">{t('importReplaces')}</div>}
-      <h2 className="section-title">{t('importPreview')}</h2>
+      <SectionLabel title={t('importPreview')} />
       <div className="card">
         <div className="kv">
           <span>{list.title || list.id}</span>
-          <span>
+          <span className="v">
             {list.items.length} {t('listCount')}
           </span>
         </div>
         {groups.map((group) => (
           <div className="kv" key={group.store.id}>
             <span>{group.store.name}</span>
-            <span>{group.itemCount}</span>
+            <span className="v">{group.itemCount}</span>
           </div>
         ))}
       </div>

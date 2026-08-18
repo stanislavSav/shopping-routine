@@ -39,6 +39,7 @@ export function UnlockView({
       <AppBar title={t('appName')} />
       <main className="content">
         <div className="unlock">
+          <p className="lead">{t('appName')}</p>
           <p className="hint" style={{ marginTop: 0 }}>
             {t('unlockHint')}
           </p>

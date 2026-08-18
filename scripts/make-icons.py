@@ -17,8 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "public" / "icons"
 
-BACKGROUND = (15, 118, 110)   # teal-700
-GLYPH = (240, 253, 250)       # teal-50
+BACKGROUND = (35, 36, 39)     # matches --surface in the dark theme
+GLYPH = (242, 243, 244)       # matches --text in the dark theme
 SAMPLES = 3                   # supersampling per axis
 
 

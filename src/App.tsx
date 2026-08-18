@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 
+import { Icon, type IconName } from './components/Icon';
 import { deriveKey, loadKey, storeKey, type Envelope } from './crypto';
 import { fetchEnvelope, openProductBase } from './productBase';
 import { navigate, useRoute } from './router';
@@ -91,27 +92,27 @@ export function App() {
       {base !== null && (
       <nav className="tabbar">
         <Tab
-          glyph="🏬"
+          icon="stores"
           label={t('navStores')}
           active={route.path === '/' || route.path.startsWith('/store/')}
           onClick={() => navigate('/')}
         />
         <Tab
-          glyph="📝"
+          icon="list"
           label={t('navList')}
           active={route.path === '/list'}
           count={list.length}
           onClick={() => navigate('/list')}
         />
         <Tab
-          glyph="🛒"
+          icon="cart"
           label={t('navShop')}
           active={route.path === '/shop' || route.path === '/import'}
           count={openItems}
           onClick={() => navigate(shop === null ? '/import' : '/shop')}
         />
         <Tab
-          glyph="⚙️"
+          icon="more"
           label={t('navSettings')}
           active={route.path === '/settings'}
           onClick={() => navigate('/settings')}
@@ -147,18 +148,18 @@ function Screen({ base, path, params }: ScreenProps) {
 }
 
 interface TabProps {
-  glyph: string;
+  icon: IconName;
   label: string;
   active: boolean;
   count?: number;
   onClick: () => void;
 }
 
-function Tab({ glyph, label, active, count, onClick }: TabProps) {
+function Tab({ icon, label, active, count, onClick }: TabProps) {
   return (
     <button className="tab" aria-current={active ? 'page' : undefined} onClick={onClick}>
-      <span className="glyph" aria-hidden="true">
-        {glyph}
+      <span className="glyph">
+        <Icon name={icon} />
       </span>
       {count !== undefined && count > 0 && <span className="count">{count}</span>}
       <span>{label}</span>

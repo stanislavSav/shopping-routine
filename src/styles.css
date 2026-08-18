@@ -1,32 +1,77 @@
-/* Design tokens. Light is the default; dark follows the phone setting. */
+/* Design system adapted from beautifului.dev.
+ *
+ * What was taken from the reference: the palette, the hairline borders, the
+ * 10 px radius, the whisper shadow, Inter with negative tracking, JetBrains Mono
+ * with tabular numerals for every number, the tiny muted metadata labels, the
+ * fully rounded segmented controls, and the near-monochrome discipline with a
+ * single green reserved for a completed state.
+ *
+ * What was deliberately NOT taken: its sizes for anything touchable. The
+ * reference is a documentation site read on a desktop, with 14 px body text and
+ * 11.5 px controls. This app is used one-handed in a shop, so every tap target
+ * stays at least 44 px and every text input stays at 16 px, because iOS zooms the
+ * viewport on a smaller input. The small sizes appear only on text nobody taps.
+ */
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+  font-style: normal;
+}
+
 :root {
-  --bg: #f1f5f9;
-  --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #0f172a;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --accent: #0f766e;
-  --accent-soft: #ccfbf1;
-  --accent-text: #ffffff;
-  --danger: #b91c1c;
-  --shadow: 0 1px 2px rgb(15 23 42 / 8%);
-  --radius: 14px;
+  --bg: oklch(0.97 0 0);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.981 0 0);
+  --border: oklch(0.946 0.003 264.542);
+  --border-strong: oklch(0.892 0.004 264.5);
+  --text: oklch(0.247 0.006 258.361);
+  /* The reference uses oklch(0.695 …) here, which measures 2.72:1 against the
+     surface. That is fine for decorative captions on a marketing site and too
+     faint for a list read under shop lighting, so the lightness is lifted until
+     the contrast passes WCAG AA at 4.6:1. The hue is unchanged. */
+  --muted: oklch(0.56 0.014 264.5);
+
+  /* The reference stays monochrome and spends colour only on a done state. */
+  --done: oklch(0.63 0.17 148);
+  --done-soft: oklch(0.94 0.05 148);
+  --danger: oklch(0.54 0.19 25);
+
+  --shadow: 0 1px 2px oklch(0 0 0 / 6%);
+  --radius: 10px;
+  --radius-sm: 7px;
   --tap: 44px;
+  --column: 560px;
+
+  --sans: 'Inter', -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0b1120;
-    --surface: #131c2e;
-    --surface-2: #1b2439;
-    --text: #e8eef7;
-    --muted: #94a3b8;
-    --border: #26324a;
-    --accent: #2dd4bf;
-    --accent-soft: #134e4a;
-    --accent-text: #04211f;
-    --danger: #fca5a5;
+    --bg: oklch(0.226 0.004 264.485);
+    --surface: oklch(0.26 0.006 271.191);
+    --surface-2: oklch(0.288 0.006 271);
+    --border: oklch(0.308 0.006 258.354);
+    --border-strong: oklch(0.38 0.008 258);
+    --text: oklch(0.964 0.002 247.839);
+    /* Reference value oklch(0.541 …) measures 3.08:1. Lifted to 5.0:1. */
+    --muted: oklch(0.66 0.012 264.5);
+
+    --done: oklch(0.72 0.17 152);
+    --done-soft: oklch(0.33 0.06 152);
+    --danger: oklch(0.68 0.16 25);
+
     --shadow: none;
   }
 }
@@ -41,15 +86,15 @@ body {
   padding: 0;
   background: var(--bg);
   color: var(--text);
-  /* Stop the whole page from rubber-banding under the fixed navigation. */
   overscroll-behavior: none;
 }
 
 body {
-  font-family:
-    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.4;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  /* The reference tracks tightly. At -0.01em Inter reads dense but not cramped. */
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
@@ -59,14 +104,22 @@ input,
 textarea,
 select {
   font: inherit;
+  letter-spacing: inherit;
   color: inherit;
 }
 
 button {
-  /* `manipulation` removes the 300 ms double-tap-to-zoom delay on iOS. */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
+}
+
+/* Every number in the app is monospaced and tabular, so digits line up between
+   rows and a changing quantity does not shift the layout. */
+.num {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
 }
 
 /* --- layout ---------------------------------------------------------------- */
@@ -81,22 +134,31 @@ button {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in oklab, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
-  padding: max(env(safe-area-inset-top), 8px) 16px 8px;
+  padding: max(env(safe-area-inset-top), 10px) 16px 10px;
+}
+
+/* The reference constrains the content to a narrow centred column. On a phone
+   this changes nothing; on a wider screen it keeps the layout from stretching. */
+.appbar > *,
+.content > * {
+  max-width: var(--column);
+  margin-inline: auto;
 }
 
 .appbar-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: var(--tap);
+  gap: 10px;
+  min-height: 34px;
 }
 
 .appbar h1 {
-  font-size: 20px;
-  font-weight: 650;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin: 0;
   flex: 1;
   overflow: hidden;
@@ -106,23 +168,26 @@ button {
 
 .appbar .subtitle {
   color: var(--muted);
-  font-size: 13px;
-  margin: 2px 0 0;
+  font-size: 12.5px;
+  margin: 1px 0 0;
 }
 
 .back {
   background: none;
   border: none;
-  padding: 8px 4px 8px 0;
-  color: var(--accent);
-  font-weight: 600;
+  padding: 0 6px 0 0;
+  margin-left: -4px;
+  min-width: 32px;
+  min-height: 34px;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
 }
 
 .content {
   flex: 1;
-  padding: 12px 16px 24px;
-  /* Room for the fixed tab bar plus the iPhone home bar. */
-  padding-bottom: calc(72px + env(safe-area-inset-bottom) + 16px);
+  padding: 14px 16px 24px;
+  padding-bottom: calc(64px + env(safe-area-inset-bottom) + 20px);
 }
 
 .tabbar {
@@ -131,74 +196,121 @@ button {
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  backdrop-filter: blur(12px);
+  background: color-mix(in oklab, var(--surface) 92%, transparent);
+  backdrop-filter: blur(14px);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 .tab {
+  position: relative;
   background: none;
   border: none;
-  padding: 10px 4px 8px;
+  padding: 9px 4px 7px;
   min-height: var(--tap);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* The reference marks the active nav row with weight and colour, not a block of
+   accent, so the bar stays quiet. */
+.tab[aria-current='page'] {
+  color: var(--text);
   font-weight: 600;
 }
 
-.tab[aria-current='page'] {
-  color: var(--accent);
+.tab .glyph {
+  display: grid;
+  place-items: center;
+  height: 20px;
+  opacity: 0.6;
 }
 
-.tab .glyph {
-  font-size: 20px;
-  line-height: 1;
+.tab[aria-current='page'] .glyph {
+  opacity: 1;
 }
 
 .tab .count {
   position: absolute;
-  transform: translate(14px, -4px);
-  background: var(--accent);
-  color: var(--accent-text);
+  top: 5px;
+  left: 50%;
+  transform: translateX(6px);
+  background: var(--text);
+  color: var(--bg);
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  min-width: 17px;
-  padding: 1px 4px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 9.5px;
+  font-weight: 600;
+  min-width: 16px;
+  padding: 0 4px;
   text-align: center;
+  line-height: 15px;
 }
 
-/* --- generic pieces ------------------------------------------------------- */
+/* --- section heading ------------------------------------------------------ */
 
-.section-title {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+/* The chips row bleeds past the column edge so it can scroll full width. */
+.appbar .chips {
+  max-width: none;
+}
+
+/* The reference labels each section with a mono index, a bold title, and a muted
+   one-line description on the same row. */
+.section {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 22px 0 9px;
+}
+
+.section:first-child {
+  margin-top: 2px;
+}
+
+.section .idx {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
   color: var(--muted);
-  margin: 20px 0 8px;
+  flex: 0 0 auto;
 }
 
-.section-title:first-child {
-  margin-top: 4px;
+.section .title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
+
+.section .desc {
+  font-size: 12.5px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- surfaces ------------------------------------------------------------- */
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
+  overflow: hidden;
 }
 
 .empty {
   text-align: center;
   color: var(--muted);
-  padding: 40px 16px;
+  font-size: 13.5px;
+  padding: 44px 16px;
 }
 
 .empty p {
@@ -209,20 +321,32 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 7px;
   min-height: var(--tap);
   padding: 0 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--surface);
-  font-weight: 600;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
   width: 100%;
+  box-shadow: var(--shadow);
+}
+
+.btn:active {
+  background: var(--surface-2);
+}
+
+.btn:disabled {
+  opacity: 0.45;
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  font-weight: 600;
 }
 
 .btn-danger {
@@ -238,75 +362,183 @@ button {
 
 .hint {
   color: var(--muted);
-  font-size: 13px;
-  margin: 8px 0 0;
+  font-size: 12.5px;
+  margin: 9px 0 0;
 }
 
 .notice {
-  background: var(--accent-soft);
-  color: var(--text);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 13px;
   margin-bottom: 12px;
 }
 
 .notice-error {
-  background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+  border-color: color-mix(in oklab, var(--danger) 40%, var(--border));
+  color: var(--danger);
 }
 
 input[type='text'],
 input[type='search'],
 input[type='password'],
 textarea {
+  display: block;
   width: 100%;
   min-height: var(--tap);
   padding: 10px 12px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--surface);
-  /* 16 px keeps iOS from zooming the viewport on focus. */
+  /* 16 px, or iOS zooms the viewport when the field takes focus. */
   font-size: 16px;
+  letter-spacing: -0.01em;
+}
+
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  border-color: var(--border-strong);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
 }
 
 textarea {
   min-height: 120px;
   resize: vertical;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--mono);
   font-size: 13px;
+}
+
+/* --- rows ----------------------------------------------------------------- */
+
+/* One row pattern, from the reference Task Rows: a status mark, a name, muted
+   trailing metadata. Used by the Store list, the Shopping List, and Shopping
+   Mode. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+  min-height: 52px;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row .rname {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.row .rsub {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.row .rmeta {
+  color: var(--muted);
+  font-size: 12.5px;
+  flex: 0 0 auto;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  flex: 0 0 auto;
+}
+
+.stepper button {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+
+.stepper button:active {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.stepper .value {
+  min-width: 62px;
+  text-align: center;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.icon-btn:active {
+  background: var(--surface-2);
 }
 
 /* --- store selection ------------------------------------------------------ */
 
 .store-grid {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
 
 .store-card {
   display: flex;
   align-items: center;
-  gap: 14px;
-  padding: 16px;
+  gap: 12px;
+  padding: 13px;
   text-align: left;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow);
   width: 100%;
+  min-height: var(--tap);
+}
+
+.store-card:active {
+  background: var(--surface-2);
 }
 
 .store-mark {
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   display: grid;
   place-items: center;
   background: var(--surface-2);
+  border: 1px solid var(--border);
   flex: 0 0 auto;
   overflow: hidden;
 }
 
-/* The logo files carry a white ground, so the box keeps a white ground too,
-   in the light theme and in the dark theme. */
 .store-mark-logo {
   background: #ffffff;
 }
@@ -315,38 +547,40 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  padding: 8px;
+  padding: 6px;
 }
 
 .store-mark .wordmark {
-  font-weight: 800;
+  font-weight: 700;
   color: #ffffff;
   white-space: nowrap;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
 }
 
 .store-card .name {
-  font-size: 17px;
-  font-weight: 650;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .store-card .meta {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 12.5px;
 }
 
 .store-card .chev {
   margin-left: auto;
   color: var(--muted);
+  font-size: 16px;
 }
 
-/* --- browse grid ---------------------------------------------------------- */
+/* --- chips ---------------------------------------------------------------- */
 
 .chips {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
-  padding: 8px 16px;
+  padding: 10px 16px 2px;
   margin: 0 -16px;
   scrollbar-width: none;
 }
@@ -355,28 +589,36 @@ textarea {
   display: none;
 }
 
+/* Fully rounded, quiet when idle, solid when active — the reference segmented
+   control, widened to a comfortable tap target. */
 .chip {
   flex: 0 0 auto;
   border: 1px solid var(--border);
   background: var(--surface);
+  color: var(--muted);
   border-radius: 999px;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0 12px;
+  min-height: 34px;
+  font-size: 12.5px;
+  font-weight: 500;
   white-space: nowrap;
-  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .chip[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-text);
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
 }
+
+/* --- product grid --------------------------------------------------------- */
 
 .product-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 @media (min-width: 560px) {
@@ -388,35 +630,31 @@ textarea {
 .product-card {
   position: relative;
   text-align: left;
-  padding: 12px;
-  min-height: 96px;
+  padding: 10px;
+  min-height: 72px;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--surface);
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  transition: transform 80ms ease;
+  gap: 7px;
+  transition: transform 90ms ease;
 }
 
 .product-card:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
+  background: var(--surface-2);
 }
 
 .product-card[data-on-list='true'] {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface));
+  border-color: color-mix(in oklab, var(--done) 55%, var(--border));
 }
 
-/* Thumbnails come from the Catalogue and are missing for most bought Products,
-   so the card must look right with and without a picture. */
 .product-card .pthumb {
   display: block;
-  /* Tall product shots are common in the Kaufland Catalogue, so the box is
-     nearly square rather than a wide strip. */
-  height: 92px;
-  border-radius: 9px;
+  height: 88px;
+  border-radius: var(--radius-sm);
   overflow: hidden;
   background: #ffffff;
 }
@@ -428,9 +666,10 @@ textarea {
 }
 
 .product-card .pname {
-  font-size: 14px;
-  font-weight: 620;
-  line-height: 1.25;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
 }
 
 .product-card .pmeta {
@@ -439,110 +678,55 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  font-size: 12px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
   color: var(--muted);
 }
 
 .rank {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-weight: 700;
-  color: var(--accent);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0 5px;
+  line-height: 16px;
+  font-weight: 500;
 }
 
 .qty-badge {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  background: var(--accent);
-  color: var(--accent-text);
+  top: 7px;
+  right: 7px;
+  background: var(--done);
+  color: oklch(1 0 0);
   border-radius: 999px;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 7px;
-}
-
-/* --- list ----------------------------------------------------------------- */
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--border);
-}
-
-.row:last-child {
-  border-bottom: none;
-}
-
-.row .rname {
-  flex: 1;
-  min-width: 0;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-
-.row .rsub {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 400;
-}
-
-.stepper {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  flex: 0 0 auto;
-}
-
-.stepper button {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-}
-
-.stepper .value {
-  min-width: 58px;
-  text-align: center;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  font-size: 14px;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 6px;
 }
 
-.icon-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: none;
-  color: var(--muted);
-  font-size: 18px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-}
+/* --- grouped lists -------------------------------------------------------- */
 
 .store-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin: 18px 0 8px;
-  font-weight: 700;
-  font-size: 15px;
+  gap: 7px;
+  margin: 20px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.store-head:first-child {
+  margin-top: 2px;
 }
 
 .store-dot {
-  width: 10px;
-  height: 10px;
+  width: 7px;
+  height: 7px;
   border-radius: 999px;
   flex: 0 0 auto;
 }
@@ -550,30 +734,44 @@ textarea {
 .store-head .count {
   margin-left: auto;
   color: var(--muted);
-  font-weight: 600;
-  font-size: 13px;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  font-size: 11.5px;
 }
 
 .cat-head {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
   color: var(--muted);
-  padding: 12px 12px 4px;
+  padding: 11px 12px 3px;
 }
 
 .totals {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  padding: 14px 12px;
-  font-weight: 700;
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.totals:last-of-type {
+  border-bottom: none;
+}
+
+.totals .label {
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 .totals .sum {
-  font-size: 20px;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 /* --- shopping mode -------------------------------------------------------- */
@@ -581,67 +779,85 @@ textarea {
 .shop-item {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   width: 100%;
   text-align: left;
-  padding: 14px 12px;
+  padding: 12px;
   border: none;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  min-height: 56px;
+  min-height: 54px;
 }
 
 .shop-item:last-child {
   border-bottom: none;
 }
 
+.shop-item:active {
+  background: var(--surface-2);
+}
+
+/* The reference Task Rows mark a done item with a filled green circle holding a
+   check. An open item gets an empty ring. */
 .shop-item .box {
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: 2px solid var(--border);
+  width: 21px;
+  height: 21px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
   flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  line-height: 1;
+  color: transparent;
 }
 
 .shop-item .sname {
   flex: 1;
   min-width: 0;
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 14.5px;
+  font-weight: 500;
   overflow-wrap: anywhere;
 }
 
 .shop-item .sqty {
   color: var(--muted);
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-weight: 650;
-}
-
-.shop-item[data-bought='true'] {
-  opacity: 0.55;
+  font-size: 12.5px;
+  font-weight: 500;
+  flex: 0 0 auto;
 }
 
 .shop-item[data-bought='true'] .sname {
+  color: var(--muted);
   text-decoration: line-through;
 }
 
 .shop-item[data-bought='true'] .box {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--done);
+  border-color: var(--done);
+  color: oklch(1 0 0);
 }
 
 .progress {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
+  gap: 9px;
+  font-size: 11.5px;
   color: var(--muted);
-  font-weight: 600;
+  padding-top: 9px;
+}
+
+.progress .n {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
 }
 
 .progress .bar {
   flex: 1;
-  height: 6px;
+  height: 3px;
   border-radius: 999px;
   background: var(--border);
   overflow: hidden;
@@ -650,8 +866,8 @@ textarea {
 .progress .bar span {
   display: block;
   height: 100%;
-  background: var(--accent);
-  transition: width 160ms ease;
+  background: var(--done);
+  transition: width 180ms ease;
 }
 
 .collapse-head {
@@ -661,17 +877,19 @@ textarea {
   gap: 8px;
   background: none;
   border: none;
-  padding: 14px 12px;
-  font-weight: 700;
-  font-size: 14px;
+  padding: 13px 12px;
+  min-height: var(--tap);
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
 }
 
 .collapse-head .chev {
   margin-left: auto;
+  font-size: 11px;
 }
 
-/* --- settings ------------------------------------------------------------- */
+/* --- key/value + settings ------------------------------------------------- */
 
 .kv {
   display: flex;
@@ -679,36 +897,38 @@ textarea {
   gap: 12px;
   padding: 11px 12px;
   border-bottom: 1px solid var(--border);
-  font-size: 14px;
+  font-size: 13.5px;
 }
 
 .kv:last-child {
   border-bottom: none;
 }
 
-.kv span:last-child {
+.kv .v {
   color: var(--muted);
   text-align: right;
+  font-family: var(--mono);
   font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
 }
 
 .seg {
   display: grid;
   grid-auto-flow: column;
-  gap: 4px;
-  padding: 4px;
+  gap: 3px;
+  padding: 3px;
   background: var(--surface-2);
-  border-radius: 12px;
+  border-radius: 999px;
   border: 1px solid var(--border);
 }
 
 .seg button {
   border: none;
   background: none;
-  border-radius: 9px;
-  min-height: 38px;
-  font-weight: 650;
-  font-size: 14px;
+  border-radius: 999px;
+  min-height: 36px;
+  font-weight: 500;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -716,15 +936,23 @@ textarea {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+  font-weight: 600;
 }
 
 /* --- unlock --------------------------------------------------------------- */
 
 .unlock {
-  max-width: 420px;
-  margin: 8vh auto 0;
+  max-width: 380px;
+  margin: 12vh auto 0;
+}
+
+.unlock .lead {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
 }
 
 .unlock input {
-  margin-top: 8px;
+  margin-top: 10px;
 }

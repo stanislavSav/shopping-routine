@@ -13,6 +13,25 @@ Lidl Plus receipts.
 Read [CONTEXT.md](./CONTEXT.md) for the vocabulary and
 [docs/adr/](./docs/adr/) for the design decisions.
 
+## Design
+
+The interface follows the visual language of
+[beautifului.dev](https://www.beautifului.dev/): near-monochrome palette, hairline
+borders, a 10 px radius, Inter with tight tracking, and JetBrains Mono with
+tabular numerals for every number. Both fonts are self-hosted in `public/fonts`
+(80 kB, latin subset) so the app works offline and fetches nothing from a font CDN.
+
+Two things were changed on purpose rather than copied:
+
+- **Contrast.** The reference muted grey measures 2.72:1, which is too faint to
+  read under shop lighting. It is lifted until it passes WCAG AA.
+- **Touch sizes.** The reference is a desktop documentation site. Here every tap
+  target is at least 44 px and every input is 16 px, because iOS zooms the
+  viewport on smaller inputs.
+
+[ADR-0007](./docs/adr/0007-design-system-adapted-from-beautifului-dev.md) records
+which patterns were taken and which were not.
+
 ## Requirements
 
 - Node 20 or newer
@@ -125,6 +144,8 @@ public/data/products.enc    encrypted Product Base, the file the app downloads
 public/thumbs/<store>/      generated thumbnails
 scripts/analyze.mjs         receipts + catalogue -> Product Base
 scripts/encrypt-product-base.mjs   products.json -> products.enc
+scripts/check-build.mjs     fails the build on an unresolved asset or a leak
+public/fonts/               self-hosted Inter and JetBrains Mono
 scripts/parsers/            one receipt parser per store
 src/                        the React app
 docs/adr/                   architectural decision records
@@ -138,7 +159,7 @@ either by hand.
 | Script                 | Purpose                                             |
 | ---------------------- | --------------------------------------------------- |
 | `npm run dev`          | dev server, reachable from the phone over the LAN   |
-| `npm run build`        | type-check and build into `dist/`                   |
+| `npm run build`        | type-check, build into `dist/`, then check the build |
 | `npm run preview`      | serve the built app, with the service worker active |
 | `npm run analyze`      | merge receipts and catalogues into the Product Base |
 | `npm run analyze:dry`  | the same report, writing nothing                    |

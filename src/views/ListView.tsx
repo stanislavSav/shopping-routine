@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { AppBar } from '../components/AppBar';
+import { SectionLabel } from '../components/SectionLabel';
 import { estimatedTotals, formatPrice, groupByStoreAndCategory } from '../productBase';
 import {
   buildSharedList,
@@ -70,7 +71,7 @@ export function ListView({ base }: { base: ProductBase }) {
         <div className="card" style={{ marginTop: 18 }}>
           {totals.map((entry) => (
             <div className="totals" key={entry.currency}>
-              <span>{t('estimated')}</span>
+              <span className="label">{t('estimated')}</span>
               <span className="sum">
                 {formatPrice(entry.total)} {entry.currency}
               </span>
@@ -198,7 +199,7 @@ function ShareBlock({ items }: { items: ListItem[] }) {
 
   return (
     <>
-      <h2 className="section-title">{t('shareTitle')}</h2>
+      <SectionLabel title={t('shareTitle')} description={t('shareHint')} />
       {notice !== null && (
         <div className={failed ? 'notice notice-error' : 'notice'}>{notice}</div>
       )}
@@ -213,7 +214,6 @@ function ShareBlock({ items }: { items: ListItem[] }) {
           {t('shareFile')}
         </button>
       </div>
-      <p className="hint">{t('shareHint')}</p>
     </>
   );
 }

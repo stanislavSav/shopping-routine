@@ -1,4 +1,5 @@
 import { AppBar } from '../components/AppBar';
+import { SectionLabel } from '../components/SectionLabel';
 import { LANGS, LANG_NAMES } from '../i18n';
 import { listStorage, shopStorage } from '../storage';
 import { useApp } from '../state';
@@ -11,7 +12,7 @@ export function SettingsView({ base }: { base: ProductBase }) {
     <>
       <AppBar title={t('settingsTitle')} />
       <main className="content">
-        <h2 className="section-title">{t('language')}</h2>
+        <SectionLabel index={1} title={t('language')} />
         <div className="seg">
           {LANGS.map((code) => (
             <button key={code} aria-pressed={lang === code} onClick={() => setLang(code)}>
@@ -20,27 +21,27 @@ export function SettingsView({ base }: { base: ProductBase }) {
           ))}
         </div>
 
-        <h2 className="section-title">{t('dataTitle')}</h2>
+        <SectionLabel index={2} title={t('dataTitle')} />
         <div className="card">
           <div className="kv">
             <span>{t('dataGeneratedAt')}</span>
-            <span>{base.generatedAt}</span>
+            <span className="v">{base.generatedAt}</span>
           </div>
           <div className="kv">
             <span>{t('dataProducts')}</span>
-            <span>{base.products.length}</span>
+            <span className="v">{base.products.length}</span>
           </div>
           <div className="kv">
             <span>{t('dataFromReceipts')}</span>
-            <span>{base.products.filter((product) => product.purchaseCount > 0).length}</span>
+            <span className="v">{base.products.filter((product) => product.purchaseCount > 0).length}</span>
           </div>
           <div className="kv">
             <span>{t('dataCatalogue')}</span>
-            <span>{base.products.filter((product) => product.source === 'catalogue').length}</span>
+            <span className="v">{base.products.filter((product) => product.source === 'catalogue').length}</span>
           </div>
           <div className="kv">
             <span>{t('dataReceipts')}</span>
-            <span>{base.analyzedReceipts.length}</span>
+            <span className="v">{base.analyzedReceipts.length}</span>
           </div>
         </div>
         {(base.catalogues ?? []).length > 0 && (
@@ -54,12 +55,12 @@ export function SettingsView({ base }: { base: ProductBase }) {
           </button>
         </div>
 
-        <h2 className="section-title">{t('installTitle')}</h2>
+        <SectionLabel index={3} title={t('installTitle')} />
         <p className="hint" style={{ marginTop: 0 }}>
           {t('installHint')}
         </p>
 
-        <h2 className="section-title">{t('resetTitle')}</h2>
+        <SectionLabel index={4} title={t('resetTitle')} />
         <div className="btn-row" style={{ marginTop: 0 }}>
           <button
             className="btn btn-danger"

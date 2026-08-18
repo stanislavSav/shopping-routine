@@ -6,7 +6,7 @@
   "description": "Installable shopping list PWA driven by a receipt-derived Product Base",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/check-build.mjs",
     "preview": "vite preview",
     "analyze": "node scripts/analyze.mjs",
     "analyze:dry": "node scripts/analyze.mjs --dry-run",
