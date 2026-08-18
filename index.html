@@ -19,8 +19,11 @@
     <link rel="icon" type="image/png" href="./icons/icon-192.png" />
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
 
-    <!-- iOS reads these two for a home-screen launch without Safari chrome.
-         The manifest covers iOS 16.4 and newer; the meta tags cover older. -->
+    <!-- iOS reads these for a home-screen launch without Safari chrome.
+         The manifest covers iOS 16.4 and newer; the meta tags cover older.
+         `mobile-web-app-capable` is the standard name; the `apple-` one is
+         deprecated but still required by older iOS versions, so both are set. -->
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Einkauf" />
