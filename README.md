@@ -127,22 +127,52 @@ Two consequences worth knowing:
 
 ## Deploy to GitHub Pages
 
-1. Create a **public** repository named `shopping-routine`.
+The repository must be named `shopping-routine`, because `base` in
+`vite.config.ts` is `/shopping-routine/`. A different name needs a matching
+`base`.
 
-   A different name needs a matching `base` in `vite.config.ts`.
+**Public or private:**
 
-2. Push:
+| Plan            | Repository        | Published site |
+| --------------- | ----------------- | -------------- |
+| Free            | must be public    | public         |
+| Pro and above   | public or private | public         |
+| Enterprise Cloud + org | private    | can be private |
+
+A private repository hides the source, not the site. The site stays public unless
+you are on Enterprise Cloud, which is why the Product Base is encrypted.
+
+1. Create the repository on GitHub, empty: no README, no `.gitignore`, no licence.
+
+2. Add the remote and push. Use an SSH host alias if you keep several GitHub
+   identities:
 
    ```
-   git remote add origin git@github.com:<user>/shopping-routine.git
+   git remote add origin git@<ssh-alias>:<user>/shopping-routine.git
    git push -u origin main
    ```
 
-3. In the repository, open **Settings → Pages** and set **Source** to
-   **GitHub Actions**.
+3. The `Deploy` workflow runs on push and turns Pages on by itself. If that is
+   blocked, open **Settings → Pages**, set **Source** to **GitHub Actions**, and
+   re-run the workflow.
 
-4. Push once more, or run the `Deploy` workflow by hand. The site appears at
-   `https://<user>.github.io/shopping-routine/`.
+4. The site appears at `https://<user>.github.io/shopping-routine/`. A private
+   repository still serves the site publicly.
+
+**Commit identity.** GitHub attributes a commit by its author email. Set the email
+this repository should use before you push:
+
+```
+git config user.name  "Your Name"
+git config user.email "you@example.com"
+```
+
+If earlier commits carry the wrong email, rewrite them before the first push:
+
+```
+git -c user.name="Your Name" -c user.email="you@example.com" \
+  rebase --root --exec 'git commit --amend --no-edit --reset-author'
+```
 
 ## Install on the iPhone
 
