@@ -1,0 +1,50 @@
+{
+  "_comment": [
+    "Category assignment per Product. The key is \"<store>:<artId>\".",
+    "Valid Category ids are defined in scripts/catalogue.mjs.",
+    "This file is the only hand-maintained input of the Analyzer.",
+    "public/data/products.json is generated and must not be edited by hand."
+  ],
+  "assignments": {
+    "lidl-ch:0080000": "fruechte-gemuese",
+    "lidl-ch:0080215": "fruechte-gemuese",
+    "lidl-ch:0080386": "fruechte-gemuese",
+    "lidl-ch:0080451": "fruechte-gemuese",
+    "lidl-ch:0080737": "fruechte-gemuese",
+    "lidl-ch:0080792": "fruechte-gemuese",
+    "lidl-ch:0080818": "fruechte-gemuese",
+    "lidl-ch:0082114": "fruechte-gemuese",
+    "lidl-ch:0082233": "fruechte-gemuese",
+    "lidl-ch:0082345": "fruechte-gemuese",
+    "lidl-ch:0082411": "fruechte-gemuese",
+    "lidl-ch:0082423": "fruechte-gemuese",
+
+    "lidl-ch:5103560": "baeckerei",
+    "lidl-ch:6008309": "baeckerei",
+
+    "lidl-ch:0003097": "kaese-milchprodukte-eier",
+    "lidl-ch:0006206": "kaese-milchprodukte-eier",
+    "lidl-ch:0044104": "kaese-milchprodukte-eier",
+    "lidl-ch:5104998": "kaese-milchprodukte-eier",
+    "lidl-ch:5107921": "kaese-milchprodukte-eier",
+    "lidl-ch:5112826": "kaese-milchprodukte-eier",
+
+    "lidl-ch:0055147": "fleisch-gefluegel",
+    "lidl-ch:0097776": "fleisch-gefluegel",
+    "lidl-ch:5113383": "fleisch-gefluegel",
+
+    "lidl-ch:0097214": "konserven-vorraete",
+    "lidl-ch:0119530": "konserven-vorraete",
+    "lidl-ch:6417425": "konserven-vorraete",
+
+    "lidl-ch:0001563": "oele-gewuerze-saucen",
+
+    "lidl-ch:0012903": "suesswaren-snacks",
+    "lidl-ch:0070297": "suesswaren-snacks",
+
+    "lidl-ch:0000001": "getraenke",
+
+    "lidl-ch:0169347": "tiefgekuehlt",
+    "lidl-ch:1009877": "tiefgekuehlt"
+  }
+}

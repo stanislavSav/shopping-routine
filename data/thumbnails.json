@@ -1,0 +1,16 @@
+{
+  "_comment": [
+    "Persistent thumbnail assignment per Product. The key is \"<store>:<artId>\".",
+    "The value is a path under public/, normally a file in public/thumbs/.",
+    "",
+    "Why this file exists: a Catalogue is a snapshot of the current lidl.ch offers,",
+    "and refreshing the Catalogue drops the Products that left the offer list. An",
+    "assignment here survives the refresh, and fetch-lidl-catalogue.mjs never",
+    "deletes a thumbnail file that this file references.",
+    "",
+    "An assignment here wins over an automatic Catalogue match."
+  ],
+  "assignments": {
+    "lidl-ch:0082345": "thumbs/lidl-ch/w10057075.jpg"
+  }
+}

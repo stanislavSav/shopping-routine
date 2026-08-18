@@ -1,0 +1,28 @@
+{
+  "name": "shopping-routine",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Installable shopping list PWA driven by a receipt-derived Product Base",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "analyze": "node scripts/analyze.mjs",
+    "analyze:dry": "node scripts/analyze.mjs --dry-run",
+    "catalogue": "node scripts/fetch-lidl-catalogue.mjs",
+    "catalogue:dry": "node scripts/fetch-lidl-catalogue.mjs --dry-run",
+    "icons": "python3 scripts/make-icons.py"
+  },
+  "dependencies": {
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@vitejs/plugin-react": "^6.0.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.2.1"
+  }
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# macOS
+.DS_Store
+
+# A browser saves a page as `<name>.html` plus a `<name>_files` folder of
+# scripts, styles, and tracking code. The receipt parser reads the HTML file
+# only, so the folder stays out of git. Keep the folder on disk if you want to
+# reopen the receipt in a browser.
+receipts/*/*_files/
