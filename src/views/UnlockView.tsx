@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import { AppBar } from '../components/AppBar';
-import { useApp } from '../state';
+import { AppBar } from "../components/AppBar";
+import { canDecrypt } from "../crypto";
+import { useApp } from "../state";
 
 /**
  * The passphrase screen.
@@ -16,9 +17,12 @@ export function UnlockView({
   onUnlock: (passphrase: string) => Promise<boolean>;
 }) {
   const { t } = useApp();
-  const [passphrase, setPassphrase] = useState('');
+  const [passphrase, setPassphrase] = useState("");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  // No point offering the field if the platform cannot decrypt.
+  const usable = canDecrypt();
 
   const submit = async () => {
     if (passphrase.length === 0 || busy) return;
@@ -29,7 +33,7 @@ export function UnlockView({
     const opened = await onUnlock(passphrase);
     if (!opened) {
       setFailed(true);
-      setPassphrase('');
+      setPassphrase("");
     }
     setBusy(false);
   };
@@ -40,32 +44,47 @@ export function UnlockView({
       <main className="content">
         <div className="unlock">
           <p className="lead">{t('appName')}</p>
-          <p className="hint" style={{ marginTop: 0 }}>
-            {t('unlockHint')}
-          </p>
-          {failed && <div className="notice notice-error">{t('unlockFailed')}</div>}
-          <input
-            type="password"
-            autoFocus
-            value={passphrase}
-            onChange={(event) => setPassphrase(event.target.value)}
-            placeholder={t('unlockPlaceholder')}
-            autoComplete="current-password"
-            enterKeyHint="go"
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') submit();
-            }}
-          />
-          <div className="btn-row">
-            <button
-              className="btn btn-primary"
-              disabled={passphrase.length === 0 || busy}
-              onClick={submit}
-            >
-              {busy ? t('unlocking') : t('unlock')}
-            </button>
-          </div>
-          <p className="hint">{t('unlockOncePerPhone')}</p>
+
+          {!usable ? (
+            <>
+              <div className="notice notice-error">{t('insecureTitle')}</div>
+              <p className="hint" style={{ marginTop: 0 }}>
+                {t('insecureHint')}
+              </p>
+              <p className="hint num">{location.origin}</p>
+            </>
+          ) : (
+            <>
+              <p className="hint" style={{ marginTop: 0 }}>
+                {t('unlockHint')}
+              </p>
+              {failed && (
+                <div className="notice notice-error">{t('unlockFailed')}</div>
+              )}
+              <input
+                type="password"
+                autoFocus
+                value={passphrase}
+                onChange={(event) => setPassphrase(event.target.value)}
+                placeholder={t('unlockPlaceholder')}
+                autoComplete="current-password"
+                enterKeyHint="go"
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter') submit();
+                }}
+              />
+              <div className="btn-row">
+                <button
+                  className="btn btn-primary"
+                  disabled={passphrase.length === 0 || busy}
+                  onClick={submit}
+                >
+                  {busy ? t('unlocking') : t('unlock')}
+                </button>
+              </div>
+              <p className="hint">{t('unlockOncePerPhone')}</p>
+            </>
+          )}
         </div>
       </main>
     </>

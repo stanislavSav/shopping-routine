@@ -31,6 +31,11 @@ const de = {
   unlocking: 'Wird entschlüsselt …',
   unlockFailed: 'Falsches Passwort.',
   unlockOncePerPhone: 'Einmal pro Handy. Danach öffnet die App direkt, auch offline.',
+  insecureTitle: 'Diese Adresse kann die Daten nicht entschlüsseln.',
+  insecureHint:
+    'Der Browser stellt Web Crypto nur über HTTPS oder localhost bereit. Über ' +
+    'http:// mit einer IP-Adresse fehlt die Funktion, deshalb schlägt jedes ' +
+    'Passwort fehl. Öffne die App über die GitHub-Pages-Adresse.',
 
   storesTitle: 'Laden wählen',
   storeProducts: 'Produkte',
@@ -125,6 +130,11 @@ const uk: Dictionary = {
   unlocking: 'Розшифрування …',
   unlockFailed: 'Неправильний пароль.',
   unlockOncePerPhone: 'Один раз на телефон. Далі застосунок відкривається одразу, навіть офлайн.',
+  insecureTitle: 'За цією адресою неможливо розшифрувати дані.',
+  insecureHint:
+    'Браузер надає Web Crypto лише через HTTPS або localhost. Через http:// з ' +
+    'IP-адресою ця функція відсутня, тому будь-який пароль не працює. ' +
+    'Відкрийте застосунок за адресою GitHub Pages.',
 
   storesTitle: 'Виберіть магазин',
   storeProducts: 'товарів',

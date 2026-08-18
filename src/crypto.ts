@@ -14,6 +14,18 @@ const KEY_ID = 'product-base';
 
 export const ENVELOPE_FORMAT = 'shopping-routine.encrypted-product-base';
 
+/**
+ * Whether this origin can decrypt at all.
+ *
+ * A browser exposes SubtleCrypto only in a secure context, which means HTTPS or
+ * localhost. Opening the app over `http://<lan-ip>:<port>` leaves
+ * `crypto.subtle` undefined, so key derivation throws and every passphrase looks
+ * wrong. The unlock screen checks this first and says so, instead of blaming the
+ * passphrase.
+ */
+export const canDecrypt = (): boolean =>
+  typeof crypto !== 'undefined' && typeof crypto.subtle !== 'undefined';
+
 export interface Envelope {
   format: string;
   v: number;

@@ -42,11 +42,50 @@ which patterns were taken and which were not.
 
 ```
 npm install
-npm run dev
+npm run dev        # http://localhost:5173/shopping-routine/
+npm run preview    # the built app, with the service worker active
 ```
 
-The dev server prints a LAN address. Open that address on the phone to test on the
-real device.
+Both servers listen on every interface and print a LAN address such as
+`http://192.168.1.20:5173/shopping-routine/`.
+
+### Testing on the phone
+
+**A LAN address does not work for this app.** The page loads, but nothing can be
+decrypted, and every passphrase is rejected. The reason is the browser, not the
+network:
+
+| Feature                  | `localhost` | `https://` | `http://<lan-ip>` |
+| ------------------------ | ----------- | ---------- | ----------------- |
+| `crypto.subtle`          | yes         | yes        | **no**            |
+| Service worker, offline  | yes         | yes        | **no**            |
+| Add to Home Screen       | no          | yes        | no                |
+
+A browser exposes Web Crypto and service workers only in a *secure context*,
+which means HTTPS or `localhost`. Over `http://<lan-ip>` the app therefore cannot
+derive the key from the passphrase. The unlock screen detects this and says so
+rather than blaming the passphrase.
+
+Use one of these instead:
+
+1. **Deploy and use the real address.** GitHub Pages serves HTTPS, so everything
+   works, including Add to Home Screen and offline. This is the intended way.
+2. **Tunnel a local server over HTTPS**, to try a change before pushing:
+
+   ```
+   brew install cloudflared
+   npm run preview
+   cloudflared tunnel --url http://localhost:4173
+   ```
+
+   Open the printed `https://….trycloudflare.com/shopping-routine/` on the phone.
+   The tunnel is public while it runs, though the Product Base stays encrypted.
+3. **Serve LAN HTTPS with a locally trusted certificate** (`mkcert`), and install
+   the local CA on the phone. No public exposure, most setup.
+
+If a LAN address does not load at all, check in this order: the Mac's IP changed,
+the phone is on cellular or another SSID, the address was typed as `https://`, or
+the network isolates clients from each other.
 
 ## Privacy
 
