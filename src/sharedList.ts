@@ -9,8 +9,12 @@
 // CompressionStream. The decoder reads the version character, so a phone with
 // an older browser still reads a compressed list as long as it can decompress.
 //
-// The payload travels in the URL fragment. A fragment is never sent to the
-// server, so a shared link keeps the list off the network.
+// The payload used to travel in a URL fragment. It no longer does, because a link
+// cannot reach an installed web app on iOS: the system has no URL capture for web
+// apps, and an installed app's storage is isolated from Safari, so a list imported
+// in Safari is invisible to the home-screen app. The payload is therefore copied
+// as text and pasted into the Import view. See
+// docs/adr/0008-share-a-code-instead-of-a-link.md.
 
 import { SHARED_LIST_TYPE, type ListItem, type SharedList } from './types';
 
@@ -117,14 +121,40 @@ export async function readSharedListInput(input: string): Promise<SharedList | n
   const text = input.trim();
   if (text.length === 0) return null;
 
-  try {
-    if (text.startsWith('{')) return asSharedList(JSON.parse(text));
-
-    const payload = /[?&]d=([^&\s]+)/.exec(text)?.[1] ?? text;
-    return asSharedList(await decodePayload(payload));
-  } catch {
-    return null;
+  if (text.startsWith('{')) {
+    try {
+      return asSharedList(JSON.parse(text));
+    } catch {
+      return null;
+    }
   }
+
+  // Try every candidate, because the pasted text may carry a header line, a
+  // signature a chat app appended, or a whole share link from an older version.
+  for (const candidate of codeCandidates(text)) {
+    try {
+      const list = asSharedList(await decodePayload(candidate));
+      if (list !== null) return list;
+    } catch {
+      // Not a code. Try the next candidate.
+    }
+  }
+  return null;
+}
+
+/** Codes found in arbitrary text, most specific first. */
+function codeCandidates(text: string): string[] {
+  const candidates: string[] = [];
+
+  const fromLink = /[?&]d=([^&\s]+)/.exec(text)?.[1];
+  if (fromLink) candidates.push(fromLink);
+
+  for (const match of text.matchAll(/[12][A-Za-z0-9_-]{40,}/g)) candidates.push(match[0]);
+
+  // A bare code pasted on its own, with nothing around it.
+  if (!/\s/.test(text)) candidates.push(text);
+
+  return [...new Set(candidates)];
 }
 
 export async function readSharedListPayload(payload: string): Promise<SharedList | null> {
@@ -182,10 +212,15 @@ function asListItem(raw: unknown): ListItem | null {
   };
 }
 
-// --- links -------------------------------------------------------------------
+// --- the shared message ------------------------------------------------------
 
-/** The absolute link that opens the Import view with the list already decoded. */
-export function shareLink(payload: string): string {
-  const appRoot = new URL(import.meta.env.BASE_URL, location.origin).href;
-  return `${appRoot}#/import?d=${payload}`;
+/**
+ * The text that goes on the clipboard.
+ *
+ * A header line states what the block is, so a wall of characters in a chat is
+ * recognisable. `readSharedListInput` finds the code inside surrounding text, so
+ * the header is free.
+ */
+export function shareMessage(list: SharedList, payload: string, itemsLabel: string): string {
+  return `Einkaufsliste ${list.title} · ${list.items.length} ${itemsLabel}\n${payload}`;
 }

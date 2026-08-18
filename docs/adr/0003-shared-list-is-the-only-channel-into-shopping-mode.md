@@ -4,7 +4,9 @@ Date: 2026-08-17
 
 ## Status
 
-Accepted
+Accepted. The transport is revised by
+[ADR-0008](./0008-share-a-code-instead-of-a-link.md): a link cannot reach an
+installed web app on iOS, so the payload is copied as text instead.
 
 ## Context
 

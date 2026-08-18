@@ -62,17 +62,17 @@ const de = {
   clearListConfirm: 'Die ganze Liste löschen?',
 
   shareTitle: 'Liste teilen',
-  shareHint: 'Die Liste wird auf dem anderen Handy im Bereich Einkaufen importiert.',
-  shareLink: 'Link teilen',
-  copyLink: 'Link kopieren',
-  copyJson: 'JSON kopieren',
+  shareHint:
+    'Code kopieren, in Telegram senden. Auf dem anderen Handy die App vom ' +
+    'Homescreen öffnen und unter Einkaufen einfügen.',
+  copyCode: 'Code kopieren',
   shareFile: 'JSON-Datei teilen',
   copied: 'Kopiert',
-  shareFailed: 'Teilen nicht möglich. Nutze JSON kopieren.',
+  shareFailed: 'Kopieren nicht möglich.',
 
   importTitle: 'Liste importieren',
-  importHint: 'Öffne den geteilten Link, oder füge das JSON hier ein.',
-  importPastePlaceholder: 'JSON hier einfügen',
+  importHint: 'Die ganze Nachricht mit dem Code einfügen. Der Code wird erkannt.',
+  importPastePlaceholder: 'Nachricht oder Code hier einfügen',
   importFromClipboard: 'Aus Zwischenablage einfügen',
   importRead: 'Einlesen',
   importInvalid: 'Kein gültiger Listen-Code.',
@@ -161,17 +161,17 @@ const uk: Dictionary = {
   clearListConfirm: 'Видалити весь список?',
 
   shareTitle: 'Поділитися списком',
-  shareHint: 'На іншому телефоні список імпортують у розділі Покупки.',
-  shareLink: 'Надіслати посилання',
-  copyLink: 'Копіювати посилання',
-  copyJson: 'Копіювати JSON',
+  shareHint:
+    'Скопіюйте код і надішліть у Telegram. На іншому телефоні відкрийте ' +
+    'застосунок з головного екрана і вставте його в розділі Покупки.',
+  copyCode: 'Копіювати код',
   shareFile: 'Надіслати файл JSON',
   copied: 'Скопійовано',
-  shareFailed: 'Поділитися не вдалось. Скопіюйте JSON.',
+  shareFailed: 'Не вдалося скопіювати.',
 
   importTitle: 'Імпорт списку',
-  importHint: 'Відкрийте надіслане посилання або вставте JSON тут.',
-  importPastePlaceholder: 'Вставте JSON тут',
+  importHint: 'Вставте все повідомлення з кодом. Код буде розпізнано.',
+  importPastePlaceholder: 'Вставте повідомлення або код',
   importFromClipboard: 'Вставити з буфера',
   importRead: 'Прочитати',
   importInvalid: 'Недійсний код списку.',

@@ -6,7 +6,7 @@ import { estimatedTotals, formatPrice, groupByStoreAndCategory } from '../produc
 import {
   buildSharedList,
   encodeSharedList,
-  shareLink,
+  shareMessage,
   sharedListJson,
 } from '../sharedList';
 import { stepFor, useApp } from '../state';
@@ -139,9 +139,12 @@ function ItemRow({ item, onQuantity, onRemove, removeLabel, ownLabel }: ItemRowP
 }
 
 /**
- * The three share outputs. All three carry the same Shared List: a link with
- * the payload in the fragment, the raw JSON, and a JSON file for the iOS share
- * sheet.
+ * The two share outputs.
+ *
+ * A link is deliberately absent. On iOS a link cannot open an installed web app,
+ * and the app's storage is isolated from Safari, so a list imported through a link
+ * never reaches the home-screen app. Copying a code and pasting it into the Import
+ * view is the only handoff that does.
  */
 function ShareBlock({ items }: { items: ListItem[] }) {
   const { t } = useApp();
@@ -154,30 +157,17 @@ function ShareBlock({ items }: { items: ListItem[] }) {
     setTimeout(() => setNotice(null), 2500);
   };
 
-  const title = new Date().toISOString().slice(0, 10);
-  const build = () => buildSharedList(items, title);
+  const build = () => buildSharedList(items, new Date().toISOString().slice(0, 10));
 
-  const copy = async (text: string) => {
+  const onCopyCode = async () => {
+    const list = build();
+    const message = shareMessage(list, await encodeSharedList(list), t('listCount'));
     try {
-      await navigator.clipboard.writeText(text);
+      await navigator.clipboard.writeText(message);
       flash(t('copied'));
     } catch {
       flash(t('shareFailed'), true);
     }
-  };
-
-  const onShareLink = async () => {
-    const link = shareLink(await encodeSharedList(build()));
-    if (typeof navigator.share === 'function') {
-      try {
-        await navigator.share({ title: t('listTitle'), url: link });
-        return;
-      } catch (error) {
-        // A cancelled share sheet throws AbortError. Stay silent for that.
-        if (error instanceof Error && error.name === 'AbortError') return;
-      }
-    }
-    await copy(link);
   };
 
   const onShareFile = async () => {
@@ -191,6 +181,7 @@ function ShareBlock({ items }: { items: ListItem[] }) {
         await navigator.share({ files: [file], title: t('listTitle') });
         return;
       } catch (error) {
+        // A cancelled share sheet throws AbortError. Stay silent for that.
         if (error instanceof Error && error.name === 'AbortError') return;
       }
     }
@@ -199,21 +190,19 @@ function ShareBlock({ items }: { items: ListItem[] }) {
 
   return (
     <>
-      <SectionLabel title={t('shareTitle')} description={t('shareHint')} />
+      <SectionLabel title={t('shareTitle')} />
       {notice !== null && (
         <div className={failed ? 'notice notice-error' : 'notice'}>{notice}</div>
       )}
       <div className="btn-row" style={{ marginTop: 0 }}>
-        <button className="btn btn-primary" onClick={onShareLink}>
-          {typeof navigator.share === 'function' ? t('shareLink') : t('copyLink')}
-        </button>
-        <button className="btn" onClick={() => copy(sharedListJson(build()))}>
-          {t('copyJson')}
+        <button className="btn btn-primary" onClick={onCopyCode}>
+          {t('copyCode')}
         </button>
         <button className="btn" onClick={onShareFile}>
           {t('shareFile')}
         </button>
       </div>
+      <p className="hint">{t('shareHint')}</p>
     </>
   );
 }

@@ -169,6 +169,21 @@ One entry of a Shopping List, with a quantity. A List Item is one of two kinds:
 A Shopping List encoded as a JSON document for transfer. A Shared List carries
 item names, so a receiver with an older Product Base still reads every item.
 
+## Share Code
+
+A Shared List compressed into one line of text. The Share Code is the only
+channel that reaches the installed app on the Shopping Phone.
+
+A link cannot serve as that channel. iOS has no URL capture for an installed web
+app, so a link opens a browser instead of the app, and an installed app's storage
+is isolated from the browser, so a list imported in the browser stays invisible to
+the app.
+
+The user copies the Share Code on the Planning Phone, sends the text through any
+messenger, and pastes it into the Import view on the Shopping Phone. The Import
+view finds the Share Code inside surrounding text, so a header line or a
+forwarding note does no harm.
+
 ## Shopping Mode
 
 The view the user opens in the Store. Shopping Mode shows an imported Shared

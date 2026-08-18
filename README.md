@@ -5,9 +5,21 @@ ranks products by how often the household actually bought them, counted from the
 Lidl Plus receipts.
 
 - **Planning Phone** browses the ranked products, taps items onto a Shopping
-  List, and shares the list.
-- **Shopping Phone** imports the shared list and runs Shopping Mode: tap an item
-  to mark it bought, and the item disappears.
+  List, and copies a share code.
+- **Shopping Phone** pastes the code, then runs Shopping Mode: tap an item to mark
+  it bought, and the item disappears.
+
+The handoff is a copied code, not a link, because **a link cannot open an
+installed web app on iOS**: the system has no URL capture for web apps, and an
+installed app's storage is isolated from Safari, so a list imported in Safari is
+invisible to the home-screen app. See
+[ADR-0008](./docs/adr/0008-share-a-code-instead-of-a-link.md).
+
+```
+Her phone:  Liste -> Code kopieren -> send in any messenger
+Your phone: copy the message -> open the app from the home screen
+            -> Einkaufen -> Aus Zwischenablage einfügen -> Liste übernehmen
+```
 - **Analyzer** reads new receipts, updates the ranking, and you commit the result.
 
 Read [CONTEXT.md](./CONTEXT.md) for the vocabulary and
