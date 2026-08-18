@@ -1,17 +1,35 @@
 // Load the Product Base and derive the orders the views need.
+//
+// The served file is encrypted, so loading takes two steps: download the
+// envelope, then decrypt the envelope with the key derived from the passphrase.
+// The two steps are separate because the envelope is needed to derive the key:
+// the envelope carries the salt and the iteration count.
 
+import { decryptEnvelope, isEnvelope, type Envelope } from './crypto';
 import type { Category, ListItem, Product, ProductBase, Store } from './types';
 
 const FALLBACK_CATEGORY = 'sonstiges';
 
-export async function loadProductBase(): Promise<ProductBase> {
+/** Download the encrypted Product Base. Does not decrypt. */
+export async function fetchEnvelope(): Promise<Envelope> {
   // `no-cache` forces a revalidation against the server. The service worker
   // still answers from its cache when the phone is offline.
-  const response = await fetch(`${import.meta.env.BASE_URL}data/products.json`, {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/products.enc`, {
     cache: 'no-cache',
   });
-  if (!response.ok) throw new Error(`products.json responded ${response.status}`);
-  return (await response.json()) as ProductBase;
+  if (!response.ok) throw new Error(`products.enc responded ${response.status}`);
+
+  const envelope = await response.json();
+  if (!isEnvelope(envelope)) throw new Error('products.enc is not a known envelope');
+  return envelope;
+}
+
+/** Decrypt an envelope into the Product Base. Throws on a wrong key. */
+export async function openProductBase(
+  envelope: Envelope,
+  key: CryptoKey,
+): Promise<ProductBase> {
+  return (await decryptEnvelope(envelope, key)) as ProductBase;
 }
 
 /**

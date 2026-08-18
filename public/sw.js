@@ -8,7 +8,7 @@
 //    the assets in step. The timeout keeps the app fast when the connection is
 //    poor, which is the normal state inside a store.
 //
-// 2. data/products.json  -> network first, then cache.
+// 2. data/products.enc   -> network first, then cache.
 //    The Product Base changes whenever the Analyzer runs. Fresh data matters,
 //    and the cached copy keeps the app usable offline.
 //
@@ -25,7 +25,7 @@ const NAVIGATION_TIMEOUT_MS = 1500;
 // `./` resolves against the worker location, so the scope prefix is correct
 // whatever the repository is called.
 const START_URL = new URL('./', self.location).href;
-const PRODUCT_BASE_PATH = new URL('./data/products.json', self.location).pathname;
+const PRODUCT_BASE_PATH = new URL('./data/products.enc', self.location).pathname;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

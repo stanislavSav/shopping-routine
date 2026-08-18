@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 //
 // Merge every Receipt under receipts/ into the Product Base at
-// public/data/products.json.
+// data/products.json. `npm run analyze` then encrypts that file into
+// public/data/products.enc, which is the file the app downloads.
 //
 // The script is idempotent. Each Product records the Receipt IDs that contain
 // the Product, and Purchase Count is the size of that set. Running the script
@@ -28,7 +29,7 @@ const RECEIPTS_DIR = join(ROOT, 'receipts');
 const DATA_DIR = join(ROOT, 'data');
 const CATEGORY_MAP = join(DATA_DIR, 'categories.json');
 const THUMBNAIL_MAP = join(DATA_DIR, 'thumbnails.json');
-const PRODUCT_BASE = join(ROOT, 'public', 'data', 'products.json');
+const PRODUCT_BASE = join(ROOT, 'data', 'products.json');
 
 const PARSERS = {
   'lidl-ch': { extensions: ['.html', '.htm'], parse: parseLidlChReceipt },

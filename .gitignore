@@ -9,3 +9,14 @@ dist/
 # only, so the folder stays out of git. Keep the folder on disk if you want to
 # reopen the receipt in a browser.
 receipts/*/*_files/
+
+# Purchase data. The Pages repo is public, so none of this may be committed.
+# The plaintext Product Base lives outside public/, so no build can copy the
+# shopping history into dist/.
+data/products.json
+.passphrase
+
+# Raw receipts carry the card's last four digits, the auth code, and every
+# item. Keep them on the Mac only, and back them up outside git.
+receipts/*/*
+!receipts/*/.gitkeep

@@ -25,6 +25,13 @@ const de = {
   loadFailed: 'Produktbasis nicht geladen',
   retry: 'Erneut versuchen',
 
+  unlockHint: 'Die Produktdaten sind verschlüsselt. Gib das Passwort ein.',
+  unlockPlaceholder: 'Passwort',
+  unlock: 'Entsperren',
+  unlocking: 'Wird entschlüsselt …',
+  unlockFailed: 'Falsches Passwort.',
+  unlockOncePerPhone: 'Einmal pro Handy. Danach öffnet die App direkt, auch offline.',
+
   storesTitle: 'Laden wählen',
   storeProducts: 'Produkte',
   storeEmpty: 'Noch keine Produkte. Kassenbon hinzufügen und den Analyzer starten.',
@@ -111,6 +118,13 @@ const uk: Dictionary = {
   loading: 'Завантаження …',
   loadFailed: 'База товарів не завантажилась',
   retry: 'Спробувати ще раз',
+
+  unlockHint: 'Дані про товари зашифровані. Введіть пароль.',
+  unlockPlaceholder: 'Пароль',
+  unlock: 'Розблокувати',
+  unlocking: 'Розшифрування …',
+  unlockFailed: 'Неправильний пароль.',
+  unlockOncePerPhone: 'Один раз на телефон. Далі застосунок відкривається одразу, навіть офлайн.',
 
   storesTitle: 'Виберіть магазин',
   storeProducts: 'товарів',

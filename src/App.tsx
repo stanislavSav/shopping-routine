@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { loadProductBase } from './productBase';
+import { deriveKey, loadKey, storeKey, type Envelope } from './crypto';
+import { fetchEnvelope, openProductBase } from './productBase';
 import { navigate, useRoute } from './router';
 import { useApp } from './state';
 import type { ProductBase } from './types';
+import { UnlockView } from './views/UnlockView';
 
 import { BrowseView } from './views/BrowseView';
 import { ImportView } from './views/ImportView';
@@ -17,20 +19,58 @@ export function App() {
   const route = useRoute();
 
   const [base, setBase] = useState<ProductBase | null>(null);
+  const [envelope, setEnvelope] = useState<Envelope | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // Startup: download the envelope, then try the key this phone already has. A
+  // stored key that no longer decrypts means the passphrase changed, so the
+  // unlock screen appears again.
   const load = useCallback(() => {
     setFailed(false);
-    loadProductBase().then(setBase, () => setFailed(true));
+    fetchEnvelope().then(
+      async (downloaded) => {
+        setEnvelope(downloaded);
+        const stored = await loadKey();
+        if (stored === null) return;
+        try {
+          setBase(await openProductBase(downloaded, stored));
+        } catch {
+          // Key no longer matches. Fall through to the unlock screen.
+        }
+      },
+      () => setFailed(true),
+    );
   }, []);
 
   useEffect(load, [load]);
+
+  const unlock = useCallback(
+    async (passphrase: string) => {
+      if (envelope === null) return false;
+      try {
+        const key = await deriveKey(passphrase, envelope);
+        const opened = await openProductBase(envelope, key);
+        // Store only after a successful decrypt, so a wrong passphrase is never
+        // remembered.
+        await storeKey(key);
+        setBase(opened);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [envelope],
+  );
 
   const openItems = shop === null ? 0 : shop.list.items.length - shop.bought.length;
 
   return (
     <div className="app">
-      {base === null ? (
+      {base !== null ? (
+        <Screen base={base} path={route.path} params={route.params} />
+      ) : envelope !== null ? (
+        <UnlockView onUnlock={unlock} />
+      ) : (
         <main className="content">
           <div className="empty">
             {failed ? (
@@ -45,10 +85,10 @@ export function App() {
             )}
           </div>
         </main>
-      ) : (
-        <Screen base={base} path={route.path} params={route.params} />
       )}
 
+      {/* No navigation while locked: every view needs the Product Base. */}
+      {base !== null && (
       <nav className="tabbar">
         <Tab
           glyph="🏬"
@@ -77,6 +117,7 @@ export function App() {
           onClick={() => navigate('/settings')}
         />
       </nav>
+      )}
     </div>
   );
 }

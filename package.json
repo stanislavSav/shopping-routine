@@ -12,7 +12,9 @@
     "analyze:dry": "node scripts/analyze.mjs --dry-run",
     "catalogue": "node scripts/fetch-lidl-catalogue.mjs",
     "catalogue:dry": "node scripts/fetch-lidl-catalogue.mjs --dry-run",
-    "icons": "python3 scripts/make-icons.py"
+    "icons": "python3 scripts/make-icons.py",
+    "postanalyze": "node scripts/encrypt-product-base.mjs",
+    "encrypt": "node scripts/encrypt-product-base.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

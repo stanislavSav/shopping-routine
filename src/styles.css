@@ -257,6 +257,7 @@ button {
 
 input[type='text'],
 input[type='search'],
+input[type='password'],
 textarea {
   width: 100%;
   min-height: var(--tap);
@@ -713,4 +714,15 @@ textarea {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow);
+}
+
+/* --- unlock --------------------------------------------------------------- */
+
+.unlock {
+  max-width: 420px;
+  margin: 8vh auto 0;
+}
+
+.unlock input {
+  margin-top: 8px;
 }
