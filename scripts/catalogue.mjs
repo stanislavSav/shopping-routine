@@ -14,6 +14,7 @@ export const STORES = [
     name: 'Lidl Schweiz',
     logo: 'stores/lidl-ch.png',
     color: '#0050AA',
+    currency: 'CHF',
     receiptFormat: 'saved purchase-detail HTML page',
   },
   {
@@ -21,7 +22,12 @@ export const STORES = [
     name: 'Kaufland',
     logo: null,
     color: '#E10915',
+    // Kaufland Konstanz is in Germany, so its prices are in euro. A list can
+    // hold items from both Stores, so a total is only meaningful per currency.
+    currency: 'EUR',
     receiptFormat: 'Kaufland Card digital receipt (Format Profile not yet recorded)',
+    // Store used by scripts/fetch-kaufland-catalogue.mjs.
+    branch: { name: 'Konstanz-Petershausen', number: 'DE5220' },
   },
 ];
 

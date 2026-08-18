@@ -101,7 +101,7 @@ Do this on both phones.
 # after a shopping trip, on the Mac
 cp ~/Downloads/"Store Receipts.html" receipts/lidl-ch/2026-08-17-kreuzlingen.html
 npm run analyze                 # recounts the ranking, then encrypts
-npm run catalogue               # optional: refresh the lidl.ch offers and thumbnails
+npm run catalogue               # optional: refresh both retailers' offers
 npm run analyze                 # merge the refreshed catalogue, encrypt again
 git add -A && git commit -m "Analyze receipts up to 2026-08-17" && git push
 ```
@@ -142,13 +142,20 @@ either by hand.
 | `npm run preview`      | serve the built app, with the service worker active |
 | `npm run analyze`      | merge receipts and catalogues into the Product Base |
 | `npm run analyze:dry`  | the same report, writing nothing                    |
-| `npm run catalogue`    | fetch the lidl.ch offers and the thumbnails         |
+| `npm run catalogue`    | fetch both retailers' offers and thumbnails         |
+| `npm run catalogue:lidl` | Lidl Schweiz offers only                          |
+| `npm run catalogue:kaufland` | Kaufland Konstanz offers only                 |
 | `npm run encrypt`      | re-encrypt the Product Base, after a passphrase change |
 | `npm run icons`        | regenerate the app icons                            |
 
 ## Current state
 
-- Lidl Schweiz: one receipt analyzed, 32 bought products, 126 catalogue products.
-- Kaufland: no receipt format recorded yet. Put one Kaufland Card export in
-  `receipts/kaufland/` and follow the "Unknown Store format" section of
-  [ANALYZE.md](./ANALYZE.md).
+- **Lidl Schweiz** (CHF): one receipt analyzed, 32 bought products, 126 catalogue
+  products from lidl.ch.
+- **Kaufland Konstanz-Petershausen** (EUR): 129 catalogue products, taken from the
+  store's own weekly offers. No receipt format recorded yet, so nothing is ranked
+  by purchase count here. Put one Kaufland Card export in `receipts/kaufland/` and
+  follow the "Unknown Store format" section of [ANALYZE.md](./ANALYZE.md).
+
+Both catalogues are weekly offer snapshots, not the permanent assortment. Re-run
+`npm run catalogue` to refresh, then `npm run analyze`.

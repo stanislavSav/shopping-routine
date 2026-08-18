@@ -10,6 +10,10 @@ Current Stores: `Lidl Schweiz`, `Kaufland`.
 
 A Store issues its own Article IDs. Two Stores never share an Article ID space.
 
+A Store has one currency. Lidl Schweiz prices in CHF; Kaufland Konstanz is in
+Germany and prices in EUR. A Shopping List can hold items from both, so an
+estimated total exists per currency and never as one mixed number.
+
 ## Article ID
 
 The identifier a Store prints for a Product on its Receipts. Example: `0080000`

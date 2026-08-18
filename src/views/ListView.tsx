@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { AppBar } from '../components/AppBar';
-import { estimatedTotal, formatPrice, groupByStoreAndCategory } from '../productBase';
+import { estimatedTotals, formatPrice, groupByStoreAndCategory } from '../productBase';
 import {
   buildSharedList,
   encodeSharedList,
@@ -21,7 +21,7 @@ export function ListView({ base }: { base: ProductBase }) {
   const { t, list, setQuantity, removeItem, clearList } = useApp();
 
   const groups = useMemo(() => groupByStoreAndCategory(base, list), [base, list]);
-  const total = estimatedTotal(list);
+  const totals = estimatedTotals(base, list);
 
   if (list.length === 0) {
     return (
@@ -68,10 +68,14 @@ export function ListView({ base }: { base: ProductBase }) {
         ))}
 
         <div className="card" style={{ marginTop: 18 }}>
-          <div className="totals">
-            <span>{t('estimated')}</span>
-            <span className="sum">{formatPrice(total)} CHF</span>
-          </div>
+          {totals.map((entry) => (
+            <div className="totals" key={entry.currency}>
+              <span>{t('estimated')}</span>
+              <span className="sum">
+                {formatPrice(entry.total)} {entry.currency}
+              </span>
+            </div>
+          ))}
           <p className="hint" style={{ padding: '0 12px 12px', margin: 0 }}>
             {t('priceNote')}
           </p>

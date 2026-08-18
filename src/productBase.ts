@@ -129,12 +129,30 @@ export function groupByStoreAndCategory(base: ProductBase, items: ListItem[]): S
     });
 }
 
-/** Sum of quantity times Last Price. Items without a price contribute nothing. */
-export function estimatedTotal(items: ListItem[]): number {
-  return items.reduce(
-    (sum, item) => sum + (item.unitPrice === null ? 0 : item.unitPrice * item.quantity),
-    0,
-  );
+/**
+ * Estimated cost per currency.
+ *
+ * A Shopping List can hold items from Lidl Schweiz, priced in CHF, and from
+ * Kaufland in Germany, priced in EUR. Adding those into one number would be
+ * wrong, so the estimate stays split by currency.
+ *
+ * Items without a Last Price contribute nothing.
+ */
+export function estimatedTotals(
+  base: ProductBase,
+  items: ListItem[],
+): Array<{ currency: string; total: number }> {
+  const currencyOf = new Map(base.stores.map((store) => [store.id, store.currency]));
+  const totals = new Map<string, number>();
+
+  for (const item of items) {
+    if (item.unitPrice === null) continue;
+    const currency = currencyOf.get(item.store) ?? 'CHF';
+    totals.set(currency, (totals.get(currency) ?? 0) + item.unitPrice * item.quantity);
+  }
+  return [...totals]
+    .map(([currency, total]) => ({ currency, total }))
+    .sort((a, b) => b.total - a.total);
 }
 
 export function formatQuantity(quantity: number, unit: string): string {

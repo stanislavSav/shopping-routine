@@ -48,7 +48,20 @@ async function main() {
   const passphrase = await readPassphrase();
   const plaintext = await readFile(PLAINTEXT, 'utf8');
 
-  const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
+  // The salt is reused across runs on purpose. The key is derived from
+  // (passphrase, salt), and each phone stores that derived key. A fresh salt on
+  // every run would change the key, so both phones would have to type the
+  // passphrase again after every weekly update.
+  //
+  // Reusing the salt is safe here. A salt stops one precomputed table from
+  // attacking many files; it does not need to change between versions of the
+  // same file under the same passphrase.
+  //
+  // The IV is different: AES-GCM breaks badly if an IV repeats under one key, so
+  // a fresh IV is generated on every run, without exception.
+  const reused = await existingSalt();
+  const reusedSalt = reused !== null;
+  const salt = reused ?? crypto.getRandomValues(new Uint8Array(SALT_BYTES));
   const iv = crypto.getRandomValues(new Uint8Array(IV_BYTES));
   const key = await deriveKey(passphrase, salt);
 
@@ -73,8 +86,22 @@ async function main() {
 
   const base = JSON.parse(plaintext);
   console.log(`Encrypted ${base.products.length} Products with AES-GCM.`);
+  console.log(`  salt ${reusedSalt ? 'reused, phones stay unlocked' : 'new, phones must unlock once'}`);
   console.log(`  ${rel(PLAINTEXT)}  ->  ${rel(CIPHERTEXT)}`);
   console.log('  round trip verified');
+}
+
+/** The salt of the current products.enc, so the derived key stays stable. */
+async function existingSalt() {
+  if (!existsSync(CIPHERTEXT)) return null;
+  try {
+    const envelope = JSON.parse(await readFile(CIPHERTEXT, 'utf8'));
+    if (envelope?.kdf?.iterations !== ITERATIONS) return null;
+    const salt = bytes(envelope.kdf.salt);
+    return salt.length === SALT_BYTES ? salt : null;
+  } catch {
+    return null;
+  }
 }
 
 async function readPassphrase() {

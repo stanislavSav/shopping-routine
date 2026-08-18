@@ -20,6 +20,7 @@ there.
 | `data/categories.json`         | the agent  | Article ID to Category assignment        |
 | `data/thumbnails.json`         | the agent  | Article ID to Thumbnail assignment       |
 | `data/catalogue-<store>.json`  | the script | Catalogue snapshot, generated            |
+| `scripts/fetch-*-catalogue.mjs` | the agent | one Catalogue fetcher per retailer       |
 | `public/thumbs/<store>/`       | the script | Thumbnail files, generated               |
 | `data/products.json`           | the script | plaintext Product Base, **git-ignored**  |
 | `public/data/products.enc`     | the script | encrypted Product Base, committed        |
@@ -121,17 +122,22 @@ follow, and both are enforced by `.gitignore`:
    The deploy runs on push. Both phones fetch the new Product Base the next time
    the app opens online.
 
-## Refreshing the Catalogue
+## Refreshing the Catalogues
 
-The Catalogue gives the browse grid Products the user has never bought, plus a
-Thumbnail per Product. Refresh the Catalogue when the offers change, which is
-weekly.
+A Catalogue gives the browse grid Products the user has never bought, plus a
+Thumbnail per Product. Refresh when the offers change, which is weekly.
 
 ```
-npm run catalogue        fetch lidl.ch, download thumbnails, write the Catalogue
-npm run catalogue:dry    report only, write nothing
-npm run analyze          merge the new Catalogue into the Product Base
+npm run catalogue           both retailers
+npm run catalogue:lidl      Lidl Schweiz only
+npm run catalogue:kaufland  Kaufland Konstanz only
+npm run analyze             merge the new Catalogues into the Product Base
 ```
+
+Each fetcher also takes `--dry-run`, through `npm run catalogue:lidl:dry` and
+`npm run catalogue:kaufland:dry`.
+
+### Lidl Schweiz
 
 What the fetch does:
 
@@ -153,6 +159,44 @@ Two facts to keep in mind:
 
 If the fetch reports a group with no Category mapping, add the group to
 `GROUP_TO_CATEGORY` and run the fetch again.
+
+### Kaufland Konstanz
+
+Kaufland splits the data across two documents, and the Catalogue is the
+**intersection** of them. See
+[ADR-0006](./docs/adr/0006-kaufland-catalogue-from-two-documents.md).
+
+1. `filiale.kaufland.de/.kloffers.storeName=DE5220.json` lists which article
+   numbers are on offer at Konstanz-Petershausen, with validity dates. It carries
+   no name, no price, and no picture.
+2. `filiale.kaufland.de/angebote/uebersicht.html` carries every offer of the week
+   for the whole country, server-rendered, with names, prices, and pictures. It is
+   not specific to any Store.
+
+An offer is kept only when document 1 confirms the Store sells it. The join key is
+the article number: document 1 calls it `klNr`, document 2 puts it in the image
+path, sometimes with a variant suffix. `/is/image/schwarz/00370254FR-1` belongs to
+article `00370254`.
+
+Four facts to keep in mind:
+
+- **Use `filiale.kaufland.de`, never `www.kaufland.de`.** The marketplace host
+  refuses a plain request; the Store host answers one.
+- **The Category comes from Kaufland's offer sections.** A section that cuts
+  across the aisles, such as `Topartikel`, names no aisle, so an article found
+  only under such a section is skipped instead of guessed at. `PROMOTION_SECTIONS`
+  lists them.
+- **The scope is consumables.** `EXCLUDED_SECTIONS` drops blinds, bath textiles,
+  kitchen gadgets, clothing, and electronics. Plants are dropped by name, because
+  Kaufland merges them into `Obst, Gemüse, Pflanzen`.
+- **Some thumbnails are unusable.** The image host only accepts whitelisted size
+  presets, and a preset keeps the source aspect ratio, so a 261x1440 source
+  becomes a sliver. The fetch measures each file and drops a shape outside 0.35
+  to 3.0, leaving the Product with no thumbnail.
+
+To use a different Store, find its number in the path of
+`filiale.kaufland.de/service/filiale/<name>-<number>.html` and run
+`node scripts/fetch-kaufland-catalogue.mjs --store DE<number>`.
 
 ## Thumbnails for bought Products
 

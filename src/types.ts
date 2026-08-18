@@ -5,6 +5,8 @@ export interface Store {
   name: string;
   logo: string | null;
   color: string;
+  /** ISO currency code of the Store's prices, for example `CHF` or `EUR`. */
+  currency: string;
   receiptFormat: string;
 }
 

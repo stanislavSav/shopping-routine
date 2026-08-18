@@ -10,11 +10,14 @@
     "preview": "vite preview",
     "analyze": "node scripts/analyze.mjs",
     "analyze:dry": "node scripts/analyze.mjs --dry-run",
-    "catalogue": "node scripts/fetch-lidl-catalogue.mjs",
-    "catalogue:dry": "node scripts/fetch-lidl-catalogue.mjs --dry-run",
+    "catalogue": "npm run catalogue:lidl && npm run catalogue:kaufland",
     "icons": "python3 scripts/make-icons.py",
     "postanalyze": "node scripts/encrypt-product-base.mjs",
-    "encrypt": "node scripts/encrypt-product-base.mjs"
+    "encrypt": "node scripts/encrypt-product-base.mjs",
+    "catalogue:lidl": "node scripts/fetch-lidl-catalogue.mjs",
+    "catalogue:kaufland": "node scripts/fetch-kaufland-catalogue.mjs",
+    "catalogue:lidl:dry": "node scripts/fetch-lidl-catalogue.mjs --dry-run",
+    "catalogue:kaufland:dry": "node scripts/fetch-kaufland-catalogue.mjs --dry-run"
   },
   "dependencies": {
     "react": "^19.2.8",

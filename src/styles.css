@@ -413,7 +413,9 @@ textarea {
    so the card must look right with and without a picture. */
 .product-card .pthumb {
   display: block;
-  height: 76px;
+  /* Tall product shots are common in the Kaufland Catalogue, so the box is
+     nearly square rather than a wide strip. */
+  height: 92px;
   border-radius: 9px;
   overflow: hidden;
   background: #ffffff;
