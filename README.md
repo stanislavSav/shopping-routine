@@ -152,11 +152,17 @@ you are on Enterprise Cloud, which is why the Product Base is encrypted.
    git push -u origin main
    ```
 
-3. The `Deploy` workflow runs on push and turns Pages on by itself. If that is
-   blocked, open **Settings → Pages**, set **Source** to **GitHub Actions**, and
-   re-run the workflow.
+3. Turn Pages on, once: **Settings → Pages → Build and deployment → Source:
+   GitHub Actions**. Do this before the first push, or the `Deploy` workflow fails
+   at `configure-pages` with `Get Pages site failed`.
 
-4. The site appears at `https://<user>.github.io/shopping-routine/`. A private
+   The workflow cannot do this for you. `actions/configure-pages` accepts
+   `enablement: true`, and the API refuses it for a repository that has never had
+   Pages configured.
+
+4. Push, or re-run `Deploy` from the **Actions** tab.
+
+5. The site appears at `https://<user>.github.io/shopping-routine/`. A private
    repository still serves the site publicly.
 
 **Commit identity.** GitHub attributes a commit by its author email. Set the email

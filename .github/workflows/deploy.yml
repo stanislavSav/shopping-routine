@@ -2,8 +2,10 @@ name: Deploy
 
 # Publishes the built app to GitHub Pages.
 #
-# The job enables Pages itself on the first run. If that is blocked, set
-# Settings -> Pages -> Source to "GitHub Actions" by hand and re-run.
+# Before the first run, set Settings -> Pages -> Source to "GitHub Actions".
+# Without it every run fails at configure-pages with "Get Pages site failed".
+# Enabling Pages from the workflow with `enablement: true` was tried and refused
+# by the API for a repository that has never had Pages configured.
 #
 # Pages on a private repository requires GitHub Pro or above. On the free plan the
 # repository must be public. The published site is public either way; a private
@@ -40,11 +42,7 @@ jobs:
       # `npm run build` type-checks first, so a broken build never deploys.
       - run: npm run build
 
-      # `enablement` turns Pages on for the repository if it is not on yet, so the
-      # first run does not fail with "Get Pages site failed".
       - uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       - uses: actions/upload-pages-artifact@v3
         with:
